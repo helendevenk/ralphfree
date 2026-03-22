@@ -1,0 +1,57 @@
+# Ralph Free 状态快照
+# 用于断点续跑和状态恢复
+
+version: "1.0"
+last_updated: null
+
+# 当前任务
+current_task:
+  task_id: null
+  description: null
+  started_at: null
+  status: NOT_STARTED  # NOT_STARTED, IN_PROGRESS, PAUSED, COMPLETED, FAILED, BLOCKED
+
+# 循环状态
+loop:
+  current_iteration: 0
+  max_iterations: 10
+  is_active: false
+
+# 阶段进度
+phases:
+  - id: phase_1
+    name: "分析与规划"
+    status: pending  # pending, in_progress, completed
+    completed_at: null
+  - id: phase_2
+    name: "核心实现"
+    status: pending
+    completed_at: null
+  - id: phase_3
+    name: "集成与验证"
+    status: pending
+    completed_at: null
+  - id: phase_4
+    name: "完善与收尾"
+    status: pending
+    completed_at: null
+
+# 操作计数 (用于 2-Action Rule)
+action_count: 0
+
+# 错误统计
+errors:
+  total: 0
+  resolved: 0
+  blocked: 0
+
+# 工作目录
+work_dir: ".ralphfree"
+
+# 文件路径
+files:
+  task: ".ralphfree/CODEX_TASK.md"
+  status: ".ralphfree/STATUS.md"
+  notes: ".ralphfree/notes.md"
+  errors: ".ralphfree/errors.md"
+  stop_hook: ".claude/ralph-loop.local.md"

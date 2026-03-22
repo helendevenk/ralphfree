@@ -1,0 +1,107 @@
+# Ralph Free - 自动循环 + 4-File Pattern 配置
+# Version: 2.0
+
+version: "2.0"
+
+trigger_keywords:
+  - ralphfree
+  - "ralph free"
+  - "manus free"
+  - "自动循环"
+  - "自动迭代"
+  - "manus 循环"
+  - "manus loop"
+
+sub_commands:
+  status:
+    keywords: ["状态", "status", "进度"]
+    description: "查看当前任务状态"
+  continue:
+    keywords: ["继续", "continue", "恢复"]
+    description: "从断点继续执行"
+  stop:
+    keywords: ["停止", "stop", "暂停"]
+    description: "停止当前循环"
+
+loop:
+  default_max_iterations: 10
+  min_iterations: 1
+  max_iterations: 50
+  completion_promise: "COMPLETE"
+  action_update_interval: 2
+  # v3.0 新增：组合停止条件（OR 逻辑，任一触发即停）
+  stop_conditions:
+    max_minutes: 120           # 最大运行时长（分钟）
+    stop_file: ".ralphfree/STOP"  # 手动停止信号文件
+  # v3.0 新增：上下文压缩
+  context_compression:
+    summarize_every: 3         # 每 N 轮在 STATUS.md 写进度摘要
+  # v3.0 新增：结构化验证
+  verification:
+    script: ".ralphfree/verify.sh"  # 验证脚本路径（init.sh 自动生成模板）
+    run_after_each_iteration: true
+
+work_dir: ".ralphfree"
+
+files:
+  task: "TASK.md"
+  status: "STATUS.md"
+  notes: "notes.md"
+  errors: "errors.md"
+
+phases:
+  - name: "分析与规划"
+    weight: 0.15
+  - name: "核心实现"
+    weight: 0.40
+  - name: "集成与验证"
+    weight: 0.30
+  - name: "完善与收尾"
+    weight: 0.15
+
+status_enum:
+  - NOT_STARTED
+  - IN_PROGRESS
+  - PAUSED
+  - COMPLETED
+  - FAILED
+  - BLOCKED
+
+error_handling:
+  max_retries: 2
+  retry_strategy: "change_approach"
+  escalation_levels:
+    - RECOVERABLE
+    - NEEDS_DECISION
+    - BLOCKING
+
+safety:
+  forbidden_paths:
+    - /etc/
+    - /usr/
+    - ~/.ssh/
+    - ~/.aws/
+    - ~/.gnupg/
+    - /System/
+    - /Library/
+    - "*.env"
+    - "*credentials*"
+    - "*secrets*"
+  forbidden_commands:
+    - "rm -rf /"
+    - "rm -rf ~"
+    - "sudo rm"
+    - "mkfs"
+    - "> /dev/"
+
+state:
+  enabled: true
+  snapshot_file: state/snapshot.yaml
+  auto_save: true
+  save_interval_seconds: 30
+
+stop_hook:
+  enabled: true
+  config_file: ".claude/ralph-loop.local.md"
+  promise_tag: "<promise>COMPLETE</promise>"
+
